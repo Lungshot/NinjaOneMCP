@@ -28,11 +28,17 @@ function resolveBaseUrl(): string {
   throw new Error('Set NINJA_BASE_URL or NINJA_REGION before running auth.');
 }
 
+function launch(command: string, args: string[]): void {
+  // A missing opener (e.g. no xdg-open on a headless Linux box) emits 'error';
+  // without a listener that crashes the process. The URL is printed anyway.
+  spawn(command, args, { detached: true, stdio: 'ignore' }).on('error', () => {}).unref();
+}
+
 function openBrowser(url: string): void {
   const platform = process.platform;
-  if (platform === 'win32') spawn('cmd', ['/c', 'start', '', url], { detached: true, stdio: 'ignore' }).unref();
-  else if (platform === 'darwin') spawn('open', [url], { detached: true, stdio: 'ignore' }).unref();
-  else spawn('xdg-open', [url], { detached: true, stdio: 'ignore' }).unref();
+  if (platform === 'win32') launch('cmd', ['/c', 'start', '', url]);
+  else if (platform === 'darwin') launch('open', [url]);
+  else launch('xdg-open', [url]);
 }
 
 async function main() {
